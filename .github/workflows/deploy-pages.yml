@@ -11,6 +11,8 @@ concurrency:
 
 jobs:
   deploy:
+    # 仅权威端（GitHub benedictashford20-cmyk）负责部署 Pages；镜像端推送不重复发布
+    if: github.repository == 'benedictashford20-cmyk/mcmamoo-website'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
