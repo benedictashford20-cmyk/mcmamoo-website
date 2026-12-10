@@ -1,0 +1,54 @@
+{
+  "name": "MaoAI Desktop",
+  "short_name": "MaoAI",
+  "description": "MaoAI — 多节点 AI 智能路由系统，支持 DeepSeek、Gemini、Groq 等多模型",
+  "start_url": "/maoai",
+  "scope": "/maoai",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#080c14",
+  "theme_color": "#C9A84C",
+  "categories": ["productivity", "utilities"],
+  "lang": "zh-CN",
+  "dir": "ltr",
+  "prefer_related_applications": false,
+  "icons": [
+    {
+      "src": "/pwa/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/pwa/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/pwa/screenshot-wide.png",
+      "sizes": "1280x720",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "MaoAI 多模型对话界面"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "开始对话",
+      "short_name": "对话",
+      "description": "直接进入 AI 对话",
+      "url": "/maoai",
+      "icons": [{ "src": "/pwa/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "管理员控制台",
+      "short_name": "控制台",
+      "description": "进入节点管理控制台",
+      "url": "/admin/nodes",
+      "icons": [{ "src": "/pwa/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}
