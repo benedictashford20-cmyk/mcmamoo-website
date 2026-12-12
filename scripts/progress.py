@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # 猫眼咨询（mcmamoo.com）独立化项目 —— 进度复算
 # 所有结论都来自现场探测，不读记忆、不手填
-import subprocess, json, re, sys, os
+import subprocess, json, re, sys, os, glob
 
 REPO = "/Users/daiyan/mcmamoo-website"
 REMOTES = ["origin", "github-seanlab", "github-daiyan007",
@@ -91,11 +91,22 @@ f_hit = sum(1 for v in f_items.values() if v)
 results.append(("F 真合并+门禁机制", 15, round(15 * f_hit / len(f_items)),
                 f"{f_hit}/{len(f_items)} 项就绪"))
 
-# G 真实素材补齐（20）：49 处引用，当前全部仍是占位图
-media = sh(f"ls {REPO}/media 2>/dev/null").stdout.split()
-g_done = 0
-results.append(("G 真实素材补齐（49 处引用）", 20, round(20 * g_done / 49),
-                f"media/ 现有 {len(media)} 个文件，全部为占位；待你明日供图"))
+# G 真实素材补齐（20）：按"非占位文件占引用比例"给分；真人肖像与二维码仍待甲方供图
+pending_kw = ("weiya", "lijiaqi", "xinba", "xiaoyangg", "charli", "tiktok_stars", "mao_qr_code")
+js_files = sorted(glob.glob(f"{REPO}/assets/index-*.js"))
+refs = set()
+if js_files:
+    src = open(js_files[0], encoding="utf-8", errors="replace").read()
+    refs |= set(re.findall(r"\$\{(?:is|hd)\}[^A-Za-z0-9]+([A-Za-z0-9._-]+)", src))
+    refs |= set(re.findall(r"/media/([A-Za-z0-9._-]+)", src))
+done = 0
+for n in refs:
+    pth = f"{REPO}/media/{n}"
+    if os.path.exists(pth) and os.path.getsize(pth) > 20000 and not any(k in n for k in pending_kw):
+        done += 1
+g_done = round(20 * done / len(refs)) if refs else 0
+results.append(("G 真实素材补齐（49 处引用）", 20, g_done,
+                f"{done}/{len(refs)} 处已是真实素材；待供：7 张达人肖像 + 微信二维码"))
 
 # H 遗留收尾（5）：旧库命名 + 钥匙串旧令牌
 h_items = {"旧库 seanlab007/mcmamoo-website 处置": False, "钥匙串旧 PAT 替换": False}
