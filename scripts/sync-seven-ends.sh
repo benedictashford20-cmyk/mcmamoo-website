@@ -83,15 +83,14 @@ if git status --porcelain | awk '$1=="??"{print $2}' | xargs -I{} sh -c 'test -f
   die "未跟踪文件含冲突标记"
 fi
 
-# ---------- 4. 内容指纹门禁 ----------
-echo "→ 内容指纹"
+# ---------- 4. 推送前基线（仅供参考：此时各端本就落后于本地） ----------
+echo "→ 推送前基线（落后属正常，不作为判定依据）"
 local_tree="$(tree_of HEAD)"
 printf "  %-16s %-10s %-10s\n" remote commit tree
 for r in "${REMOTES[@]}"; do
   ref="refs/remotes/$r/$BRANCH"
   git rev-parse --verify -q "$ref" >/dev/null || { printf "  %-16s %-10s %-10s\n" "$r" "-" "-"; continue; }
   printf "  %-16s %-10s %-10s\n" "$r" "$(short "$ref")" "$(short "$(tree_of "$ref")")"
-  [ "$(tree_of "$ref")" = "$local_tree" ] || ylw "  ! $r 指纹与本地不同（合并后应已一致；若仍不同说明还有分叉）"
 done
 echo "  本地 main            $(short HEAD) $(short "$local_tree")"
 
@@ -118,4 +117,21 @@ for r in "${REMOTES[@]}"; do
     printf "  ✗ %-16s %s (期望 %s)\n" "$r" "${got:-none}" "$(git rev-parse --short "$local_sha")"; bad=1
   fi
 done
-[ "$bad" = 0 ] && grn "七端回读一致：$(short "$local_sha") tree=$(short "$local_tree")" || die "存在回读不一致的端"
+[ "$bad" = 0 ] && grn "七端回读 commit 一致：$(short "$local_sha")" || die "存在回读不一致的端"
+
+# ---------- 6. 内容指纹硬门禁（推送后复验：七端 tree 必须等于本地树） ----------
+echo "→ 内容指纹复验（推送后）"
+for r in "${REMOTES[@]}"; do
+  git fetch -q --prune "$r" "+refs/heads/$BRANCH:refs/remotes/$r/$BRANCH" || die "复验 fetch $r 失败"
+done
+fp_bad=0
+for r in "${REMOTES[@]}"; do
+  rt="$(tree_of "refs/remotes/$r/$BRANCH")"
+  if [ "$rt" = "$local_tree" ]; then
+    printf "  ✓ %-16s tree=%s\n" "$r" "$(short "$rt")"
+  else
+    printf "  ✗ %-16s tree=%s (期望 %s)\n" "$r" "$(short "$rt")" "$(short "$local_tree")"; fp_bad=1
+  fi
+done
+[ "$fp_bad" = 0 ] || die "内容指纹门禁未通过：存在 tree 不一致的端（禁止收工）"
+grn "内容指纹门禁通过：七端 tree=$(short "$local_tree")"
