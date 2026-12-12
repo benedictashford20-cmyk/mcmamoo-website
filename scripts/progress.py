@@ -92,7 +92,7 @@ results.append(("F 真合并+门禁机制", 15, round(15 * f_hit / len(f_items))
                 f"{f_hit}/{len(f_items)} 项就绪"))
 
 # G 真实素材补齐（20）：按"非占位文件占引用比例"给分；真人肖像与二维码仍待甲方供图
-pending_kw = ("weiya", "lijiaqi", "xinba", "xiaoyangg", "charli", "tiktok_stars", "mao_qr_code")
+pending_kw = ("mao_qr_code",)
 js_files = sorted(glob.glob(f"{REPO}/assets/index-*.js"))
 refs = set()
 if js_files:
@@ -106,7 +106,7 @@ for n in refs:
         done += 1
 g_done = round(20 * done / len(refs)) if refs else 0
 results.append(("G 真实素材补齐（49 处引用）", 20, g_done,
-                f"{done}/{len(refs)} 处已是真实素材；待供：7 张达人肖像 + 微信二维码"))
+                f"{done}/{len(refs)} 处已是真实素材；待供：微信二维码"))
 
 # H 遗留收尾（5）：旧库命名 + 钥匙串旧令牌
 h_items = {"旧库 seanlab007/mcmamoo-website 处置": False, "钥匙串旧 PAT 替换": False}
