@@ -1,0 +1,31 @@
+#!/usr/bin/env bash
+# 提交门禁（pre-commit）：对暂存内容做空白/冲突类检查 + 冲突标记扫描
+# 启用：git config core.hooksPath .githooks
+set -euo pipefail
+
+die() { printf '\033[31m✗ pre-commit 拦截: %s\033[0m\n' "$*" >&2; exit 1; }
+
+# 1) 空白错误 / 冲突残留（git 自带的检查）
+if ! git diff --cached --check; then
+  die "暂存内容含空白错误或冲突标记（见上）"
+fi
+
+# 2) 逐文件扫冲突标记（只扫将进入本次提交的文本文件）
+staged=$(git diff --cached --name-only --diff-filter=ACM)
+[ -z "$staged" ] && exit 0
+
+found=0
+while IFS= read -r f; do
+  [ -f "$f" ] || continue
+  # 跳过二进制
+  if ! git diff --cached --numstat -- "$f" | grep -q '^-'; then
+    if grep -nIE '^(<<<<<<<|=======|>>>>>>>|\|\|\|\|\|\|\|)( |$)' "$f" >/tmp/precommit-markers.$$ 2>/dev/null; then
+      grep -vE '^(---|\+\+\+)' /tmp/precommit-markers.$$ | head -5 | sed "s|^|  $f:|"
+      found=1
+    fi
+  fi
+done <<< "$staged"
+rm -f /tmp/precommit-markers.$$
+
+[ "$found" = 0 ] || die "暂存文件含冲突标记，禁止提交"
+exit 0
